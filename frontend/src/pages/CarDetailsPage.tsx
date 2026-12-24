@@ -1,6 +1,36 @@
+import { useState } from 'react';
+import { useBooking } from '../hooks/useBooking';
 import styles from './CarDetailsPage.module.css';
 
 function CarDetailsPage() {
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [success, setSuccess] = useState(false);
+
+  const { createBooking, loading, error } = useBooking();
+
+  async function handleBooking() {
+    if (!startDate || !endDate) {
+      alert('Будь ласка, введіть дати отримання та повернення автомобіля');
+      return;
+    }
+
+    if (endDate <= startDate) {
+      alert('Дата повернення повинна бути пізніше дати отримання');
+      return;
+    }
+
+    const result = await createBooking({
+      carId: 1,
+      startDate,
+      endDate,
+    });
+
+    if (result) {
+      setSuccess(true);
+    }
+  }
+
   return (
     <main className={styles.carDetails}>
       <div className={styles.breadcrumbs}>Каталог / Skoda Octavia</div>
@@ -39,12 +69,24 @@ function CarDetailsPage() {
           <div className={styles.bookingDates}>
             <div>
               <label htmlFor="pickup-date">Дата отримання</label>
-              <input id="pickup-date" type="text" placeholder="10.10.2026" />
+              <input
+                id="pickup-date"
+                type="text"
+                placeholder="10.10.2026"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
             </div>
 
             <div>
               <label htmlFor="return-date">Дата повернення</label>
-              <input id="return-date" type="text" placeholder="12.10.2026" />
+              <input
+                id="return-date"
+                type="text"
+                placeholder="12.10.2026"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
             </div>
           </div>
 
@@ -58,9 +100,17 @@ function CarDetailsPage() {
             <strong>2 400 грн</strong>
           </div>
 
-          <button type="button" className={styles.bookingButton}>
-            Надіслати заявку
+          <button
+            type="button"
+            className={styles.bookingButton}
+            onClick={handleBooking}
+            disabled={loading}
+          >
+            {loading ? 'Бронювання...' : 'Забронювати'}
           </button>
+
+          {error && <p role="alert">{error}</p>}
+          {success && <p role="alert">Бронювання успішне!</p>}
 
           <p className={styles.bookingNote}>Потребує підтвердження власника</p>
 
