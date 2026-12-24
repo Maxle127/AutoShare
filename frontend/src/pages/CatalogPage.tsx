@@ -15,27 +15,35 @@ function CatalogPage() {
   const [endDate, setEndDate] = useState('');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
-  const [visibleCars, setVisibleCars] = useState(cars);
+  const [searchResults, setSearchResults] = useState<typeof cars | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string[]>([]);
-  const { loading: carsLoading, error: carsError } = useCars();
+  const {
+    cars: serverCars,
+    loading: carsLoading,
+    error: carsError,
+  } = useCars();
+  const visibleCars =
+    searchResults ?? (serverCars.length > 0 ? serverCars : cars);
 
   function handleSearch() {
-    const filteredCars = cars.filter((car) => {
-      const matchesCity = car.city
-        .toLowerCase()
-        .includes(city.trim().toLowerCase());
-      const matchesMinPrice = !minPrice || car.price >= Number(minPrice);
-      const matchesMaxPrice = !maxPrice || car.price <= Number(maxPrice);
+    const filteredCars = (serverCars.length > 0 ? serverCars : cars).filter(
+      (car) => {
+        const matchesCity = car.city
+          .toLowerCase()
+          .includes(city.trim().toLowerCase());
+        const matchesMinPrice = !minPrice || car.price >= Number(minPrice);
+        const matchesMaxPrice = !maxPrice || car.price <= Number(maxPrice);
 
-      const matchesCategory =
-        selectedCategory.length === 0 ||
-        selectedCategory.includes(car.category);
-      return (
-        matchesCity && matchesMinPrice && matchesMaxPrice && matchesCategory
-      );
-    });
+        const matchesCategory =
+          selectedCategory.length === 0 ||
+          selectedCategory.includes(car.category);
+        return (
+          matchesCity && matchesMinPrice && matchesMaxPrice && matchesCategory
+        );
+      },
+    );
 
-    setVisibleCars(filteredCars);
+    setSearchResults(filteredCars);
   }
 
   function toggleCategory(category: string) {

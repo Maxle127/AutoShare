@@ -5,11 +5,19 @@ import styles from './LoginPage.module.css';
 function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [success, setSuccess] = useState(false);
 
   const { login, loading, error } = useAuth();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setSuccess(false);
+
+    const result = await login(email, password);
+
+    if (result) {
+      setSuccess(true);
+    }
     await login(email, password);
   }
 
@@ -46,6 +54,7 @@ function LoginPage() {
           {loading ? 'Вхід...' : 'Увійти'}
         </button>
         {error && <p role="alert">{error}</p>}
+        {success && <p role="alert">Вхід успішний</p>}
 
         <div className={styles.register}>
           <p>Немає облікового запису?</p>

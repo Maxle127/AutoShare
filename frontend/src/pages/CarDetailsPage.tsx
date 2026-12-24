@@ -9,6 +9,11 @@ function CarDetailsPage() {
 
   const { createBooking, loading, error } = useBooking();
 
+  function formatDate(date: string) {
+    const [day, month, year] = date.split('.');
+    return `${year}-${month}-${day}`;
+  }
+
   async function handleBooking() {
     if (!startDate || !endDate) {
       alert('Будь ласка, введіть дати отримання та повернення автомобіля');
@@ -22,8 +27,8 @@ function CarDetailsPage() {
 
     const result = await createBooking({
       carId: 1,
-      startDate,
-      endDate,
+      startDate: formatDate(startDate),
+      endDate: formatDate(endDate),
     });
 
     if (result) {
