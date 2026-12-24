@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const app = express();
-const port = 3001;
+const PORT = process.env.PORT || 3001;
 const bcrypt = require('bcryptjs');
 
 app.use(cors());
@@ -109,6 +109,6 @@ app.post('/api/auth/login', async (req, res) => {
 });
 
 
-app.listen(port, () => {
-  console.log(`Сервер запущено на http://localhost:${port}`);
+app.listen(PORT, () => {
+  console.log(`Сервер запущено на http://localhost:${PORT}`);
 });

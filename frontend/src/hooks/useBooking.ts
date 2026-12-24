@@ -15,13 +15,16 @@ export function useBooking() {
     setError('');
 
     try {
-      const response = await fetch('http://localhost:3001/api/bookings', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/bookings`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(booking),
         },
-        body: JSON.stringify(booking),
-      });
+      );
 
       if (!response.ok) {
         throw new Error('Не вдалося створити бронювання');
