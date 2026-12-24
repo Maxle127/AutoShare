@@ -20,7 +20,7 @@ function CarDetailsPage() {
       return;
     }
 
-    if (endDate <= startDate) {
+    if (formatDate(endDate) <= formatDate(startDate)) {
       alert('Дата повернення повинна бути пізніше дати отримання');
       return;
     }

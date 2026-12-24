@@ -18,7 +18,6 @@ function LoginPage() {
     if (result) {
       setSuccess(true);
     }
-    await login(email, password);
   }
 
   return (
