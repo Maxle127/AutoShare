@@ -16,7 +16,9 @@ export function useCars() {
   useEffect(() => {
     async function loadCars() {
       try {
-        const response = await fetch('http://localhost:3001/api/cars');
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/cars`,
+        );
 
         if (!response.ok) {
           throw new Error(`Не вдалось отримати автомобілі`);
