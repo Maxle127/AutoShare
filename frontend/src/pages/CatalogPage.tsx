@@ -1,6 +1,51 @@
 import styles from './CatalogPage.module.css';
+import { useState } from 'react';
+import { useCars } from '../hooks/useCars';
+
+const cars = [
+  { name: 'Skoda Octavia', city: 'Ужгород', price: 1200, category: 'sedan' },
+  { name: 'Volkswagen Golf', city: 'Мукачево', price: 1100, category: 'sedan' },
+  { name: 'Toyota RAV4', city: 'Ужгород', price: 1800, category: 'suv' },
+  { name: 'Renault Trafic', city: 'Хуст', price: 2000, category: 'minivan' },
+];
 
 function CatalogPage() {
+  const [city, setCity] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [visibleCars, setVisibleCars] = useState(cars);
+  const [selectedCategory, setSelectedCategory] = useState<string[]>([]);
+  const { loading: carsLoading, error: carsError } = useCars();
+
+  function handleSearch() {
+    const filteredCars = cars.filter((car) => {
+      const matchesCity = car.city
+        .toLowerCase()
+        .includes(city.trim().toLowerCase());
+      const matchesMinPrice = !minPrice || car.price >= Number(minPrice);
+      const matchesMaxPrice = !maxPrice || car.price <= Number(maxPrice);
+
+      const matchesCategory =
+        selectedCategory.length === 0 ||
+        selectedCategory.includes(car.category);
+      return (
+        matchesCity && matchesMinPrice && matchesMaxPrice && matchesCategory
+      );
+    });
+
+    setVisibleCars(filteredCars);
+  }
+
+  function toggleCategory(category: string) {
+    setSelectedCategory((previous) =>
+      previous.includes(category)
+        ? previous.filter((item) => item !== category)
+        : [...previous, category],
+    );
+  }
+
   return (
     <main className={styles.catalog}>
       <section className={styles.banner}>
@@ -11,18 +56,38 @@ function CatalogPage() {
       <form className={styles.searchForm}>
         <div>
           <label htmlFor="city">Місто</label>
-          <input id="city" type="text" placeholder="Ужгород" />
+          <input
+            id="city"
+            type="text"
+            placeholder="Ужгород"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+          />
         </div>
         <div>
           <label htmlFor="start-date">Дата отримання</label>
-          <input id="start-date" type="text" placeholder="10.10.2026" />
+          <input
+            id="start-date"
+            type="text"
+            placeholder="10.10.2026"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+          />
         </div>
         <div>
           <label htmlFor="end-date">Дата повернення</label>
-          <input id="end-date" type="text" placeholder="12.10.2026" />
+          <input
+            id="end-date"
+            type="text"
+            placeholder="12.10.2026"
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+          />
         </div>
         <div>
-          <button type="button">Знайти авто</button>
+          <button type="button" onClick={handleSearch}>
+            Знайти авто
+          </button>
         </div>
       </form>
 
@@ -32,15 +97,30 @@ function CatalogPage() {
           <h3>Категорія</h3>
 
           <div>
-            <input id="sedan" type="checkbox" />
+            <input
+              id="sedan"
+              type="checkbox"
+              checked={selectedCategory.includes('sedan')}
+              onChange={() => toggleCategory('sedan')}
+            />
             <label htmlFor="sedan">Легкові</label>
           </div>
           <div>
-            <input id="suv" type="checkbox" />
+            <input
+              id="suv"
+              type="checkbox"
+              checked={selectedCategory.includes('suv')}
+              onChange={() => toggleCategory('suv')}
+            />
             <label htmlFor="suv">Позашляховики</label>
           </div>
           <div>
-            <input id="minivan" type="checkbox" />
+            <input
+              id="minivan"
+              type="checkbox"
+              checked={selectedCategory.includes('minivan')}
+              onChange={() => toggleCategory('minivan')}
+            />
             <label htmlFor="minivan">Мінівени</label>
           </div>
 
@@ -49,71 +129,46 @@ function CatalogPage() {
           <div className={styles.priceRange}>
             <div>
               <label htmlFor="min-price">Від</label>
-              <input id="min-price" type="number" placeholder="0 грн" />
+              <input
+                id="min-price"
+                type="number"
+                placeholder="0 грн"
+                value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)}
+              />
             </div>
             <div>
               <label htmlFor="max-price">До</label>
-              <input id="max-price" type="number" placeholder="3000 грн" />
+              <input
+                id="max-price"
+                type="number"
+                placeholder="3000 грн"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+              />
             </div>
           </div>
         </form>
 
+        {carsLoading && <p>Завантаження автомобілів...</p>}
+        {carsError && <p role="alert">{carsError}</p>}
+
         <section className={styles.carList}>
-          <div className={styles.carCard}>
-            <div className={styles.carImage}></div>
-            <div className={styles.carInfo}>
-              <div>
-                <h3>Skoda Octavia</h3>
-                <p>Ужгород</p>
-              </div>
-              <div className={styles.carPrice}>
-                <p>1 200 грн / доба</p>
-                <button type="button">Переглянути</button>
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.carCard}>
-            <div className={styles.carImage}></div>
-            <div className={styles.carInfo}>
-              <div>
-                <h3>Volkswagen Golf</h3>
-                <p>Мукачево</p>
-              </div>
-              <div className={styles.carPrice}>
-                <p>1 100 грн / доба</p>
-                <button type="button">Переглянути</button>
+          {visibleCars.map((car) => (
+            <div className={styles.carCard} key={car.name}>
+              <div className={styles.carImage}></div>
+              <div className={styles.carInfo}>
+                <div>
+                  <h3>{car.name}</h3>
+                  <p>{car.city}</p>
+                </div>
+                <div className={styles.carPrice}>
+                  <p>{car.price.toLocaleString('uk-UA')} грн / доба</p>
+                  <button type="button">Переглянути</button>
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className={styles.carCard}>
-            <div className={styles.carImage}></div>
-            <div className={styles.carInfo}>
-              <div>
-                <h3>Toyota RAV4</h3>
-                <p>Ужгород</p>
-              </div>
-              <div className={styles.carPrice}>
-                <p>1 800 грн / доба</p>
-                <button type="button">Переглянути</button>
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.carCard}>
-            <div className={styles.carImage}></div>
-            <div className={styles.carInfo}>
-              <div>
-                <h3>Renault Trafic</h3>
-                <p>Хуст</p>
-              </div>
-              <div className={styles.carPrice}>
-                <p>2 000 грн / доба</p>
-                <button type="button">Переглянути</button>
-              </div>
-            </div>
-          </div>
+          ))}
         </section>
       </section>
     </main>
